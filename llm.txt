@@ -43,7 +43,9 @@ functional without JavaScript. Multiple independent instances per page.
 [
   'collection' => $pages,               // Kirby collection object or 'children'
   'search' => ['fields' => [...], 'param' => 'q'],
-  'taxonomies' => [['param','field','label','multiple' => bool]],
+  'taxonomies' => [['param','field','label','allLabel' => 'All categories',
+                    'optionLabels' => ['value' => 'Label'],  // also sets the order
+                    'multiple' => bool]],
   'pagination' => ['limit' => 10, 'param' => 'p', 'range' => 5],
   'sorting' => ['default' => 'date', 'direction' => 'desc',
                 'options' => ['date' => 'Label', 'title:asc' => 'Label'],

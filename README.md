@@ -78,6 +78,8 @@ CollectionController::handle($page, [
       'param' => 'category',        // query param
       'field' => 'category',        // content field (comma-separated values supported)
       'label' => 'Category',
+      'allLabel' => null,           // link that removes the filter, defaults to the translated "All {label}"
+      'optionLabels' => [],         // value => label, defaults to the stored value
       'multiple' => false,          // true = multi-select (toggleable pills, comma-separated param)
     ],
   ],
@@ -131,6 +133,24 @@ Offer sort options with the `field:direction` syntax (direction defaults to
   ],
 ],
 'enableSorting' => true,
+```
+
+### Filter labels
+
+A filter shows the stored values as they are. Give them a label with `optionLabels`: the options follow the order of the labels, then come the values without a label. A label whose value is absent from the collection is left out.
+
+`allLabel` names the link that removes the filter, in languages where the translated template does not agree with the label:
+
+```php
+'taxonomies' => [
+  [
+    'param' => 'cadence',
+    'field' => 'cadence',
+    'label' => 'Cadence',
+    'allLabel' => 'Toutes les cadences',
+    'optionLabels' => ['blitz' => 'Blitz', 'rapide' => 'Rapide'],
+  ],
+],
 ```
 
 ### Multi-select filters

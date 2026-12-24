@@ -349,6 +349,7 @@ class CollectionController
       $field = $taxonomy['field'];
       $label = $taxonomy['label'] ?? ucfirst($param);
       $multiple = $taxonomy['multiple'] ?? false;
+      $optionLabels = $taxonomy['optionLabels'] ?? [];
       $currentValues = $this->currentFilterValues($param);
 
       // Options reflect the full configured collection, not the current page
@@ -356,6 +357,13 @@ class CollectionController
 
       if (empty($values)) {
         continue;
+      }
+
+      if ($optionLabels !== []) {
+        // Labelled values first, in the order of their labels. PHP turns
+        // numeric keys such as years into integers.
+        $labelledValues = array_intersect(array_map('strval', array_keys($optionLabels)), $values);
+        $values = array_unique([...$labelledValues, ...$values]);
       }
 
       $filterOptions = [];
@@ -378,7 +386,7 @@ class CollectionController
 
         $filterOptions[] = [
           'value' => $value,
-          'label' => $value,
+          'label' => (string)($optionLabels[$value] ?? $value),
           'isActive' => $isActive,
           'url' => $urls->build([$param => $urlValue, $paginationParam => null]),
           'param' => $param
@@ -389,6 +397,7 @@ class CollectionController
         'param' => $param,
         'field' => $field,
         'label' => $label,
+        'allLabel' => $taxonomy['allLabel'] ?? null,
         'multiple' => $multiple,
         'currentValue' => $currentValues === [] ? null : implode(',', $currentValues),
         'currentValues' => $currentValues,

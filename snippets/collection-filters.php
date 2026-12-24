@@ -45,7 +45,9 @@ if (empty($taxonomies)) {
           'hx-swap' => $htmxEnabled ? $htmxSwap : null,
           'hx-push-url' => $htmxEnabled ? 'true' : null
         ])) ?>>
-          <?= Str::template(t('collection.filters.all', 'All {label}'), ['label' => esc($taxonomy['label'], 'html')]) ?>
+          <?= isset($taxonomy['allLabel'])
+            ? esc($taxonomy['allLabel'], 'html')
+            : Str::template(t('collection.filters.all', 'All {label}'), ['label' => esc($taxonomy['label'], 'html')]) ?>
         </a>
 
         <!-- Individual filter options -->

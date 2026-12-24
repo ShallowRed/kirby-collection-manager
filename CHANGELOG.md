@@ -5,6 +5,7 @@
 ### Added
 
 - The default items snippet shows the number of results above the list, without any setting. The text is the `collection.results` translation. Custom items snippets receive it in `$resultsText`, and `$resultsAttrs` for the element that takes the focus.
+- Filter labels: `optionLabels` gives a label to the stored values of a taxonomy and sets their order, and `allLabel` names the link that removes the filter.
 
 ### Fixed
 
