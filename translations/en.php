@@ -18,6 +18,7 @@ return [
     'collection.filters.clear'        => 'Clear all filters',
 
     // Pagination
+    'collection.pagination.label'     => 'Collection pagination',
     'collection.pagination.first'     => 'Go to first page',
     'collection.pagination.prev'      => 'Go to previous page',
     'collection.pagination.next'      => 'Go to next page',

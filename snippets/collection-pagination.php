@@ -19,10 +19,10 @@ $prevPageUrl = $prevPageUrl ?? '#';
 $nextPageUrl = $nextPageUrl ?? '#';
 $lastPageUrl = $lastPageUrl ?? '#';
 $pageUrls = $pageUrls ?? [];
-$firstPageLabel = $firstPageLabel ?? 'First page';
-$prevPageLabel = $prevPageLabel ?? 'Previous page';
-$nextPageLabel = $nextPageLabel ?? 'Next page';
-$lastPageLabel = $lastPageLabel ?? 'Last page';
+$firstPageLabel = $firstPageLabel ?? t('collection.pagination.first', 'Go to first page');
+$prevPageLabel = $prevPageLabel ?? t('collection.pagination.prev', 'Go to previous page');
+$nextPageLabel = $nextPageLabel ?? t('collection.pagination.next', 'Go to next page');
+$lastPageLabel = $lastPageLabel ?? t('collection.pagination.last', 'Go to last page');
 $firstPageClasses = $firstPageClasses ?? $cssClasses['item'];
 $prevPageClasses = $prevPageClasses ?? $cssClasses['item'];
 $nextPageClasses = $nextPageClasses ?? $cssClasses['item'];
@@ -47,7 +47,7 @@ $htmxSwap = 'innerHTML show:#' . $instanceId . '-results:top';
 <nav class="collection-pagination collection-pagination--empty"></nav>
 <?php else : ?>
 <nav
-  <?php echo attr(['class' => $cssClasses['nav'], 'role' => 'navigation', 'aria-label' => 'Collection pagination', 'data-testid' => 'collection-pagination']) ?>>
+  <?php echo attr(['class' => $cssClasses['nav'], 'role' => 'navigation', 'aria-label' => t('collection.pagination.label', 'Collection pagination'), 'data-testid' => 'collection-pagination']) ?>>
   <ul>
     <!-- First Page Button -->
     <li <?php echo attr(['class' => $firstPageClasses]) ?>>
@@ -93,8 +93,10 @@ $htmxSwap = 'innerHTML show:#' . $instanceId . '-results:top';
     <?php foreach ($rangePages as $pageNum) : ?>
     <li <?php echo attr(['class' => $cssClasses['item'] . ' ' . $cssClasses['item'] . '--to-number' . $itemSuffix]) ?>>
       <?php
-    $pageLabel = $currentPage === $pageNum ? 'Current page, page ' . $pageNum : 'Go to page ' . $pageNum;
     $isCurrentPage = $currentPage === $pageNum;
+    $pageLabel = $isCurrentPage
+      ? tt('collection.pagination.current', 'Current page, page {page}', ['page' => $pageNum])
+      : tt('collection.pagination.page', 'Go to page {page}', ['page' => $pageNum]);
     $pageUrl = $pageUrls[$pageNum];
     ?>
       <a <?php echo attr(array_filter([

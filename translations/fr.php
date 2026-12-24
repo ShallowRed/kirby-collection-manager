@@ -18,6 +18,7 @@ return [
     'collection.filters.clear'        => 'Effacer tous les filtres',
 
     // Pagination
+    'collection.pagination.label'     => 'Pagination de la liste',
     'collection.pagination.first'     => 'Aller à la première page',
     'collection.pagination.prev'      => 'Aller à la page précédente',
     'collection.pagination.next'      => 'Aller à la page suivante',

@@ -12,6 +12,8 @@
 - After a sort, the page scrolls to the sort control, which stays on the screen with the first results.
 - htmx starts on every page. It arrived between `DOMContentLoaded` and the `load` event on most pages, never started, and each filter, search, sort or pagination link reloaded the whole page.
 - The bundled htmx, with its history setting, is left out when the page has already loaded its own.
+- The names of the page links and of the pagination follow the language of the page. The new `collection.pagination.label` translation names the pagination.
+- The README gives the right config key to override translations, and how to choose the language of a site without `languages`.
 
 ## 1.1.0 — 2026-07-07
 

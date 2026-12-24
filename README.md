@@ -293,12 +293,20 @@ English, French and German are built in. Override or add languages in your
 config:
 
 ```php
-'translations' => [
-  'es' => [
-    'collection.search.placeholder' => 'Buscar...',
-    'collection.empty.title' => 'Sin resultados',
+'extensions' => [
+  'translations' => [
+    'es' => [
+      'collection.search.placeholder' => 'Buscar...',
+      'collection.empty.title' => 'Sin resultados',
+    ],
   ],
 ],
+```
+
+On a site without the `languages` option, Kirby translates into English. Choose another language at the start of the controller, before `handle()`:
+
+```php
+kirby()->setCurrentTranslation('fr');
 ```
 
 ## Demo & tests
