@@ -33,7 +33,7 @@ functional without JavaScript. Multiple independent instances per page.
 3. htmx controls target `#{instanceId}-content`. The server detects fragment
    requests by comparing the `HX-Target` header to `{instanceId}-content`
    (legacy `?htmx={instanceId}` still accepted). Response: the inner fragment
-   (search, filters, sorting, items, pagination) with `Vary: HX-Target`.
+   (search, filters, sorting, items, pagination) with `Vary: HX-Target, HX-Trigger`.
 4. URLs pushed to the address bar are the clean page URLs; reloading any URL
    renders the full page.
 

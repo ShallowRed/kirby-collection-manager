@@ -79,7 +79,7 @@ $instanceId = $config['instanceId'] ?? 'collection';
     <?php endif ?>
 
     <!-- Collection Items -->
-    <div <?php echo attr(['class' => trim($config['containers']['items'] ?? '', '.')]) ?>>
+    <div <?php echo attr(['class' => trim($config['containers']['items'] ?? '', '.'), 'id' => $instanceId . '-results']) ?>>
       <?php echo $snippets['items'] ?? '' ?>
     </div>
 

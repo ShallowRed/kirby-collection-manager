@@ -27,6 +27,9 @@ return [
     'collection.pagination.indicator' => 'Page {current} of {total}',
     'collection.pagination.disabled'  => 'disabled',
 
+    // Results: none, one, several
+    'collection.results'              => ['No results', '1 result', '{{ count }} results'],
+
     // Empty state
     'collection.empty.title'          => 'No items found',
     'collection.empty.filtered'       => 'Try adjusting your search or filter criteria.',

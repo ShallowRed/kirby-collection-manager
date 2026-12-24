@@ -487,6 +487,10 @@ class CollectionController
     ];
 
     // ========== ITEMS DATA ==========
+    // htmx focuses the autofocus element of a fragment. Sorting keeps the focus
+    // on its select, which fires a change at each arrow key.
+    $focusResults = $this->isHtmxRequest() && ($_SERVER['HTTP_HX_TRIGGER'] ?? null) !== $this->config['instanceId'] . '-sorting-form';
+
     $itemsData = [
       'page' => $this->page,
       'config' => $this->config,
@@ -494,6 +498,8 @@ class CollectionController
       'items' => $collection->values(),
       'isEmpty' => $actualTotalCount === 0,
       'hasActiveFilters' => $this->hasActiveFilters(),
+      'resultsText' => tc('collection.results', $actualTotalCount) ?? (string)$actualTotalCount,
+      'resultsAttrs' => $focusResults ? ['tabindex' => '-1', 'autofocus' => true] : [],
     ];
 
     // ========== RENDER SNIPPETS ==========
@@ -574,7 +580,7 @@ class CollectionController
     }
 
     header('Content-Type: text/html; charset=utf-8');
-    header('Vary: HX-Target');
+    header('Vary: HX-Target, HX-Trigger');
 
     $html = '';
 
@@ -596,7 +602,7 @@ class CollectionController
       $html .= '</div>';
     }
 
-    $html .= '<div class="' . trim($this->config['containers']['items'] ?? '', '.') . '">';
+    $html .= '<div class="' . trim($this->config['containers']['items'] ?? '', '.') . '" id="' . esc($this->config['instanceId'], 'attr') . '-results">';
     $html .= $snippets['items'] ?? '';
     $html .= '</div>';
 

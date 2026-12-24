@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- The default items snippet shows the number of results above the list, without any setting. The text is the `collection.results` translation. Custom items snippets receive it in `$resultsText`, and `$resultsAttrs` for the element that takes the focus.
+
 ### Fixed
 
+- After a filter, a search or a page change, the page scrolls to the results, and the default items snippet moves the focus to their number, so that screen readers announce it. On a phone, the filters pushed the results below the screen and the focus went back to the start of the page.
+- After a sort, the page scrolls to the sort control, which stays on the screen with the first results.
 - htmx starts on every page. It arrived between `DOMContentLoaded` and the `load` event on most pages, never started, and each filter, search, sort or pagination link reloaded the whole page.
 - The bundled htmx, with its history setting, is left out when the page has already loaded its own.
 

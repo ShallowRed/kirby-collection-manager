@@ -22,10 +22,10 @@ $classes = $config['classes'] ?? [];
 $htmxEnabled = $config['enableJs'] ?? true;
 $instanceId = $config['instanceId'] ?? 'collection';
 $htmxTarget = '#' . $instanceId . '-content';
-// Scroll back to this listing rather than the top of the document: a
-// collection often sits far down the page, and jumping to the window top
-// yanked the reader away from the very section they were interacting with.
-$htmxSwap = 'innerHTML show:#' . $instanceId . ':top';
+$formId = $instanceId . '-sorting-form';
+// Scroll to this form, just above the results: its select keeps the focus and
+// has to stay on the screen.
+$htmxSwap = 'innerHTML show:#' . $formId . ':top';
 $sortingUrl = $page->url();
 $selectId = $instanceId . '-sorting';
 
@@ -33,6 +33,7 @@ $selectId = $instanceId . '-sorting';
 
 <div class="<?= esc(trim('collection-sorting ' . ($classes['sorting'] ?? ''))) ?>" data-testid="collection-sorting">
   <form <?php echo attr(array_filter([
+    'id' => $formId,
     'class' => 'collection-sorting__form',
     'action' => $sortingUrl,
     'method' => 'get',
