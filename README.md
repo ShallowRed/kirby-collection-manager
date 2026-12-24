@@ -273,6 +273,18 @@ Fragment responses send `Vary: HX-Target` for cache correctness. Out-of-range
 page numbers (e.g. a stale link to page 3 of a filtered list) are clamped to
 the nearest valid page instead of erroring.
 
+A site that already loads htmx keeps its own copy: nothing is added when `window.htmx` exists before the wrapper snippet. When the site loads htmx later in the page, with `defer` or from a module, announce it in the `<head>`:
+
+```html
+<script>window.collectionManagerHtmxLoaded = true</script>
+```
+
+The bundled copy reads the page again from the server on Back and Forward. To get the same from the site's own htmx, add its setting to the `<head>`:
+
+```html
+<meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+```
+
 ## Translations
 
 English, French and German are built in. Override or add languages in your

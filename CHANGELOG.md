@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- htmx starts on every page. It arrived between `DOMContentLoaded` and the `load` event on most pages, never started, and each filter, search, sort or pagination link reloaded the whole page.
+- The bundled htmx, with its history setting, is left out when the page has already loaded its own.
+
 ## 1.1.0 — 2026-07-07
 
 ### Added
