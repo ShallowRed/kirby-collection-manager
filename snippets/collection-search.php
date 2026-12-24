@@ -9,7 +9,7 @@
 $config = $config ?? [];
 $page = $page ?? page();
 $searchParam = $searchParam ?? 'q';
-$currentSearch = $currentSearch ?? get('q', '');
+$currentSearch = $currentSearch ?? KirbyCollectionManager\Url\UrlBuilder::currentValue($searchParam) ?? '';
 $hasSearch = $hasSearch ?? ($currentSearch !== '');
 $placeholder = $placeholder ?? t('collection.search.placeholder', 'Search...');
 $clearUrl = $clearUrl ?? $page->url();

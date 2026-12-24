@@ -27,7 +27,7 @@ functional without JavaScript. Multiple independent instances per page.
 
 1. Controller call: `CollectionController::handle($page, $config)` reads
    `q` (search), taxonomy params, `sort`, and the pagination param via
-   Kirby's `get()`.
+   `UrlBuilder::currentValue()`, which treats a list (`?q[]=x`) as absent.
 2. Instance identity: `instanceId = 'cm-' + paginationParam`. The wrapper
    renders `<div id="{instanceId}"><div id="{instanceId}-content">…`.
 3. htmx controls target `#{instanceId}-content`. The server detects fragment

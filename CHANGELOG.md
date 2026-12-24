@@ -15,6 +15,7 @@
 - The bundled htmx, with its history setting, is left out when the page has already loaded its own.
 - The names of the page links and of the pagination follow the language of the page. The new `collection.pagination.label` translation names the pagination.
 - The README gives the right config key to override translations, and how to choose the language of a site without `languages`.
+- A param written as a list (`?q[]=x`, `?category[]=design`) counts as absent, for the search, the filters, the sorting, the pagination and the legacy `htmx` param. It stopped the page with an error 500.
 
 ## 1.1.0 — 2026-07-07
 

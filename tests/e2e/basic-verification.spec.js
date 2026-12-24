@@ -62,4 +62,17 @@ test.describe('Basic Verification', () => {
     await page.goto('/blog?q=test&p=2');
     await expect(page).toHaveTitle(/.+/);
   });
+
+  test('should ignore URL parameters written as lists', async ({ page }) => {
+    const items = page.locator('.collection-item');
+    await page.goto('/blog');
+    const ids = await items.evaluateAll((elements) => elements.map((element) => element.dataset.id));
+
+    for (const param of ['q', 'category', 'author', 'sort', 'p', 'htmx']) {
+      const response = await page.goto(`/blog?${param}[]=2`);
+      expect(response.status(), param).toBe(200);
+      expect(await items.evaluateAll((elements) => elements.map((element) => element.dataset.id)), param).toEqual(ids);
+      await expect(page.locator('a[href*="%5B"], input[name*="["]'), param).toHaveCount(0);
+    }
+  });
 });

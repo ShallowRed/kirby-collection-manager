@@ -202,7 +202,7 @@ class CollectionController
   protected function currentSearch(): string
   {
     $searchParam = $this->config['search']['param'] ?? 'q';
-    $search = trim((string) get($searchParam, ''));
+    $search = trim(UrlBuilder::currentValue($searchParam) ?? '');
 
     return Str::substr($search, 0, static::SEARCH_MAX_LENGTH);
   }
@@ -212,7 +212,7 @@ class CollectionController
    */
   protected function currentFilterValues(string $param): array
   {
-    $raw = (string) (get($param) ?? param($param) ?? '');
+    $raw = (string) (UrlBuilder::currentValue($param) ?? param($param) ?? '');
 
     return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($value) => $value !== ''));
   }
@@ -231,7 +231,7 @@ class CollectionController
 
     $options = $sorting['options'] ?? [];
     if (($this->config['enableSorting'] ?? false) && $options !== []) {
-      $requested = (string) get($sorting['param'] ?? 'sort', '');
+      $requested = UrlBuilder::currentValue($sorting['param'] ?? 'sort') ?? '';
       if ($requested !== '' && array_key_exists($requested, $options)) {
         $key = $requested;
       }
@@ -265,7 +265,7 @@ class CollectionController
       return null;
     }
 
-    $requested = (string) get($sorting['param'] ?? 'sort', '');
+    $requested = UrlBuilder::currentValue($sorting['param'] ?? 'sort') ?? '';
 
     return $requested !== '' && array_key_exists($requested, $options) ? $requested : null;
   }
@@ -299,7 +299,7 @@ class CollectionController
       if (in_array($param, $except, true)) {
         continue;
       }
-      $value = get($param);
+      $value = UrlBuilder::currentValue($param);
       if ($value !== null && $value !== '') {
         $active[$param] = $value;
       }
@@ -579,7 +579,7 @@ class CollectionController
     }
 
     // Legacy support for links generated with an explicit htmx param
-    return get('htmx') === ($this->config['instanceId'] ?? '');
+    return UrlBuilder::currentValue('htmx') === ($this->config['instanceId'] ?? '');
   }
 
   protected function renderHtmxFragment($snippets)
