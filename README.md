@@ -78,6 +78,8 @@ CollectionController::handle($page, [
       'param' => 'category',        // query param
       'field' => 'category',        // content field (comma-separated values supported)
       'label' => 'Category',
+      'allLabel' => null,           // link that removes the filter, defaults to the translated "All {label}"
+      'optionLabels' => [],         // value => label, defaults to the stored value
       'multiple' => false,          // true = multi-select (toggleable pills, comma-separated param)
     ],
   ],
@@ -131,6 +133,24 @@ Offer sort options with the `field:direction` syntax (direction defaults to
   ],
 ],
 'enableSorting' => true,
+```
+
+### Filter labels
+
+A filter shows the stored values as they are. Give them a label with `optionLabels`: the options follow the order of the labels, then come the values without a label. A label whose value is absent from the collection is left out.
+
+`allLabel` names the link that removes the filter, in languages where the translated template does not agree with the label:
+
+```php
+'taxonomies' => [
+  [
+    'param' => 'cadence',
+    'field' => 'cadence',
+    'label' => 'Cadence',
+    'allLabel' => 'Toutes les cadences',
+    'optionLabels' => ['blitz' => 'Blitz', 'rapide' => 'Rapide'],
+  ],
+],
 ```
 
 ### Multi-select filters
@@ -265,13 +285,27 @@ For full control over the markup, override any snippet (see below).
 
 ## How the AJAX layer works
 
-The wrapper snippet loads a bundled htmx (once per page, however many
-instances there are) and every control targets the instance's content
-element. The server detects fragment requests through the `HX-Target` header,
-so URLs stay clean and shareable — a reload of any URL renders the full page.
-Fragment responses send `Vary: HX-Target` for cache correctness. Out-of-range
-page numbers (e.g. a stale link to page 3 of a filtered list) are clamped to
-the nearest valid page instead of erroring.
+The wrapper snippet loads a bundled htmx (once per page, however many instances there are) and every control targets the instance's content element. The server detects fragment requests through the `HX-Target` header, so URLs stay clean and shareable: a reload of any URL renders the full page. Fragment responses send `Vary: HX-Target, HX-Trigger` for cache correctness. Out-of-range page numbers (e.g. a stale link to page 3 of a filtered list) are clamped to the nearest valid page.
+
+After a filter, a search or a page change, the page scrolls to the results (`#<instanceId>-results`). The default items snippet moves the focus to the number of results, or to the title of the empty state, so that a screen reader announces it. After a sort, the page scrolls to the sort form and the focus stays on its select: a custom sort form needs the id `<instanceId>-sorting-form` for this. Under a sticky header, set `scroll-padding-top` on `html`.
+
+A custom control scrolls to the results with `hx-swap="innerHTML show:#<instanceId>-results:top"`. A custom items snippet decides where the focus goes. To announce the number of results, it prints the text and the attributes it receives:
+
+```php
+<p <?= attr($resultsAttrs) ?>><?= esc($resultsText) ?></p>
+```
+
+A site that already loads htmx keeps its own copy: nothing is added when `window.htmx` exists before the wrapper snippet. When the site loads htmx later in the page, with `defer` or from a module, announce it in the `<head>`:
+
+```html
+<script>window.collectionManagerHtmxLoaded = true</script>
+```
+
+The bundled copy reads the page again from the server on Back and Forward. To get the same from the site's own htmx, add its setting to the `<head>`:
+
+```html
+<meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+```
 
 ## Translations
 
@@ -279,12 +313,20 @@ English, French and German are built in. Override or add languages in your
 config:
 
 ```php
-'translations' => [
-  'es' => [
-    'collection.search.placeholder' => 'Buscar...',
-    'collection.empty.title' => 'Sin resultados',
+'extensions' => [
+  'translations' => [
+    'es' => [
+      'collection.search.placeholder' => 'Buscar...',
+      'collection.empty.title' => 'Sin resultados',
+    ],
   ],
 ],
+```
+
+On a site without the `languages` option, Kirby translates into English. Choose another language at the start of the controller, before `handle()`:
+
+```php
+kirby()->setCurrentTranslation('fr');
 ```
 
 ## Demo & tests

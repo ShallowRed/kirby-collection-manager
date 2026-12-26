@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The default items snippet shows the number of results above the list, without any setting. The text is the `collection.results` translation. Custom items snippets receive it in `$resultsText`, and `$resultsAttrs` for the element that takes the focus.
+- Filter labels: `optionLabels` gives a label to the stored values of a taxonomy and sets their order, and `allLabel` names the link that removes the filter.
+
+### Fixed
+
+- After a filter, a search or a page change, the page scrolls to the results, and the default items snippet moves the focus to their number, so that screen readers announce it. On a phone, the filters pushed the results below the screen and the focus went back to the start of the page.
+- After a sort, the page scrolls to the sort control, which stays on the screen with the first results.
+- htmx starts on every page. It arrived between `DOMContentLoaded` and the `load` event on most pages, never started, and each filter, search, sort or pagination link reloaded the whole page.
+- The bundled htmx, with its history setting, is left out when the page has already loaded its own.
+- The names of the page links and of the pagination follow the language of the page. The new `collection.pagination.label` translation names the pagination.
+- The README gives the right config key to override translations, and how to choose the language of a site without `languages`.
+- A param written as a list (`?q[]=x`, `?category[]=design`) counts as absent, for the search, the filters, the sorting, the pagination and the legacy `htmx` param. In the search, a filter or the sorting, it stopped the page with an error 500.
+
 ## 1.1.0 — 2026-07-07
 
 ### Added

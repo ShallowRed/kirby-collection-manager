@@ -49,6 +49,8 @@ npx playwright test --config=playwright-manual.config.js
 - **`empty-search-bug.spec.js`** - Tests the critical pagination bug with empty search results
 - **`search.spec.js`** - Core search functionality tests
 - **`pagination.spec.js`** - Pagination behavior tests
+- **`htmx-start.spec.js`** - htmx starts whenever it arrives, and once per page
+- **`filter-scroll.spec.js`** - Scroll position and focus after a swap
 - **`workflows.spec.js`** - Complete user workflow tests
 
 ## Key Test Scenarios

@@ -32,6 +32,18 @@ final class UrlBuilder
   }
 
     /**
+     * Read a param of the current request as text.
+     *
+     * A param written as a list (?q[]=x) counts as absent.
+     */
+  public static function currentValue(string $param): ?string
+  {
+    $value = get($param);
+
+    return is_scalar($value) ? (string) $value : null;
+  }
+
+    /**
      * Build a URL from the current state of the known params.
      *
      * @param array $overrides Params to set (null or '' removes the param)
@@ -41,7 +53,7 @@ final class UrlBuilder
     $params = [];
 
     foreach ($this->knownParams as $param) {
-      $value = get($param);
+      $value = self::currentValue($param);
       if ($value !== null && $value !== '') {
         $params[$param] = $value;
       }

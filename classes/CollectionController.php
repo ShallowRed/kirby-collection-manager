@@ -202,7 +202,7 @@ class CollectionController
   protected function currentSearch(): string
   {
     $searchParam = $this->config['search']['param'] ?? 'q';
-    $search = trim((string) get($searchParam, ''));
+    $search = trim(UrlBuilder::currentValue($searchParam) ?? '');
 
     return Str::substr($search, 0, static::SEARCH_MAX_LENGTH);
   }
@@ -212,7 +212,7 @@ class CollectionController
    */
   protected function currentFilterValues(string $param): array
   {
-    $raw = (string) (get($param) ?? param($param) ?? '');
+    $raw = (string) (UrlBuilder::currentValue($param) ?? param($param) ?? '');
 
     return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($value) => $value !== ''));
   }
@@ -231,7 +231,7 @@ class CollectionController
 
     $options = $sorting['options'] ?? [];
     if (($this->config['enableSorting'] ?? false) && $options !== []) {
-      $requested = (string) get($sorting['param'] ?? 'sort', '');
+      $requested = UrlBuilder::currentValue($sorting['param'] ?? 'sort') ?? '';
       if ($requested !== '' && array_key_exists($requested, $options)) {
         $key = $requested;
       }
@@ -265,7 +265,7 @@ class CollectionController
       return null;
     }
 
-    $requested = (string) get($sorting['param'] ?? 'sort', '');
+    $requested = UrlBuilder::currentValue($sorting['param'] ?? 'sort') ?? '';
 
     return $requested !== '' && array_key_exists($requested, $options) ? $requested : null;
   }
@@ -299,7 +299,7 @@ class CollectionController
       if (in_array($param, $except, true)) {
         continue;
       }
-      $value = get($param);
+      $value = UrlBuilder::currentValue($param);
       if ($value !== null && $value !== '') {
         $active[$param] = $value;
       }
@@ -349,6 +349,7 @@ class CollectionController
       $field = $taxonomy['field'];
       $label = $taxonomy['label'] ?? ucfirst($param);
       $multiple = $taxonomy['multiple'] ?? false;
+      $optionLabels = $taxonomy['optionLabels'] ?? [];
       $currentValues = $this->currentFilterValues($param);
 
       // Options reflect the full configured collection, not the current page
@@ -356,6 +357,13 @@ class CollectionController
 
       if (empty($values)) {
         continue;
+      }
+
+      if ($optionLabels !== []) {
+        // Labelled values first, in the order of their labels. PHP turns
+        // numeric keys such as years into integers.
+        $labelledValues = array_intersect(array_map('strval', array_keys($optionLabels)), $values);
+        $values = array_unique([...$labelledValues, ...$values]);
       }
 
       $filterOptions = [];
@@ -378,7 +386,7 @@ class CollectionController
 
         $filterOptions[] = [
           'value' => $value,
-          'label' => $value,
+          'label' => (string)($optionLabels[$value] ?? $value),
           'isActive' => $isActive,
           'url' => $urls->build([$param => $urlValue, $paginationParam => null]),
           'param' => $param
@@ -389,6 +397,7 @@ class CollectionController
         'param' => $param,
         'field' => $field,
         'label' => $label,
+        'allLabel' => $taxonomy['allLabel'] ?? null,
         'multiple' => $multiple,
         'currentValue' => $currentValues === [] ? null : implode(',', $currentValues),
         'currentValues' => $currentValues,
@@ -487,6 +496,10 @@ class CollectionController
     ];
 
     // ========== ITEMS DATA ==========
+    // htmx focuses the autofocus element of a fragment. Sorting keeps the focus
+    // on its select, which fires a change at each arrow key.
+    $focusResults = $this->isHtmxRequest() && ($_SERVER['HTTP_HX_TRIGGER'] ?? null) !== $this->config['instanceId'] . '-sorting-form';
+
     $itemsData = [
       'page' => $this->page,
       'config' => $this->config,
@@ -494,6 +507,8 @@ class CollectionController
       'items' => $collection->values(),
       'isEmpty' => $actualTotalCount === 0,
       'hasActiveFilters' => $this->hasActiveFilters(),
+      'resultsText' => tc('collection.results', $actualTotalCount) ?? (string)$actualTotalCount,
+      'resultsAttrs' => $focusResults ? ['tabindex' => '-1', 'autofocus' => true] : [],
     ];
 
     // ========== RENDER SNIPPETS ==========
@@ -564,7 +579,7 @@ class CollectionController
     }
 
     // Legacy support for links generated with an explicit htmx param
-    return get('htmx') === ($this->config['instanceId'] ?? '');
+    return UrlBuilder::currentValue('htmx') === ($this->config['instanceId'] ?? '');
   }
 
   protected function renderHtmxFragment($snippets)
@@ -574,7 +589,7 @@ class CollectionController
     }
 
     header('Content-Type: text/html; charset=utf-8');
-    header('Vary: HX-Target');
+    header('Vary: HX-Target, HX-Trigger');
 
     $html = '';
 
@@ -596,7 +611,7 @@ class CollectionController
       $html .= '</div>';
     }
 
-    $html .= '<div class="' . trim($this->config['containers']['items'] ?? '', '.') . '">';
+    $html .= '<div class="' . trim($this->config['containers']['items'] ?? '', '.') . '" id="' . esc($this->config['instanceId'], 'attr') . '-results">';
     $html .= $snippets['items'] ?? '';
     $html .= '</div>';
 

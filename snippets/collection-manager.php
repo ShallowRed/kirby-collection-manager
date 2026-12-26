@@ -17,17 +17,35 @@ $instanceId = $config['instanceId'] ?? 'collection';
 <?php endif ?>
 
 <?php if ($config['enableJs'] ?? true) : ?>
+<?php $htmxUrl = kirby()->plugin('shallowred/collection-manager')->asset('htmx.min.js')->url() ?>
 <script>
-  if (!window.collectionManagerHtmxLoaded) {
+  if (!window.htmx && !window.collectionManagerHtmxLoaded) {
     window.collectionManagerHtmxLoaded = true;
     // Refetch on history navigation so back/forward always reflect the URL
     var cmHtmxMeta = document.createElement('meta');
     cmHtmxMeta.name = 'htmx-config';
     cmHtmxMeta.content = '{"historyCacheSize": 0, "refreshOnHistoryMiss": true}';
     document.head.appendChild(cmHtmxMeta);
-    var cmHtmxScript = document.createElement('script');
-    cmHtmxScript.src = <?= json_encode(kirby()->plugin('shallowred/collection-manager')->asset('htmx.min.js')->url()) ?>;
-    document.head.appendChild(cmHtmxScript);
+    // htmx never starts when it runs between DOMContentLoaded and the load
+    // event. A script element created here may run at that moment; a deferred
+    // one written to the parser always runs before DOMContentLoaded.
+    // When the parser runs this script, nothing follows it yet. A listing that
+    // another script inserts comes whole, and writing would erase the page.
+    var cmElements = document.getElementsByTagName('*');
+    if (document.readyState === 'loading' && document.currentScript === cmElements[cmElements.length - 1]) {
+      document.write(<?= json_encode(js($htmxUrl, ['defer' => true])) ?>);
+    } else {
+      var cmLoadHtmx = function () {
+        var script = document.createElement('script');
+        script.src = <?= json_encode($htmxUrl) ?>;
+        document.head.appendChild(script);
+      };
+      if (document.readyState === 'complete') {
+        cmLoadHtmx();
+      } else {
+        window.addEventListener('load', cmLoadHtmx);
+      }
+    }
   }
 </script>
 <?php endif ?>
@@ -61,7 +79,7 @@ $instanceId = $config['instanceId'] ?? 'collection';
     <?php endif ?>
 
     <!-- Collection Items -->
-    <div <?php echo attr(['class' => trim($config['containers']['items'] ?? '', '.')]) ?>>
+    <div <?php echo attr(['class' => trim($config['containers']['items'] ?? '', '.'), 'id' => $instanceId . '-results']) ?>>
       <?php echo $snippets['items'] ?? '' ?>
     </div>
 

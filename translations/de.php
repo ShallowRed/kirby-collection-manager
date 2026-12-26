@@ -18,6 +18,7 @@ return [
     'collection.filters.clear'        => 'Alle Filter löschen',
 
     // Pagination
+    'collection.pagination.label'     => 'Seitennavigation der Liste',
     'collection.pagination.first'     => 'Zur ersten Seite',
     'collection.pagination.prev'      => 'Zur vorherigen Seite',
     'collection.pagination.next'      => 'Zur nächsten Seite',
@@ -26,6 +27,9 @@ return [
     'collection.pagination.current'   => 'Aktuelle Seite, Seite {page}',
     'collection.pagination.indicator' => 'Seite {current} von {total}',
     'collection.pagination.disabled'  => 'deaktiviert',
+
+    // Results: none, one, several
+    'collection.results'              => ['Keine Ergebnisse', '1 Ergebnis', '{{ count }} Ergebnisse'],
 
     // Empty state
     'collection.empty.title'          => 'Keine Einträge gefunden',

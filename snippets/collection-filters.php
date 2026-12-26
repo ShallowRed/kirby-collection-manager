@@ -13,10 +13,9 @@ $classes = $config['classes'] ?? [];
 $htmxEnabled = $config['enableJs'] ?? true;
 $instanceId = $config['instanceId'] ?? 'collection';
 $htmxTarget = '#' . $instanceId . '-content';
-// Scroll back to this listing rather than the top of the document: a
-// collection often sits far down the page, and jumping to the window top
-// yanked the reader away from the very section they were interacting with.
-$htmxSwap = 'innerHTML show:#' . $instanceId . ':top';
+// Scroll to the results: on a phone, a few filters are enough to push them
+// below the screen.
+$htmxSwap = 'innerHTML show:#' . $instanceId . '-results:top';
 
 $filterClass = trim('collection-filter ' . ($classes['filter'] ?? ''));
 $filterActiveClass = trim('collection-filter--active ' . ($classes['filterActive'] ?? ''));
@@ -46,7 +45,9 @@ if (empty($taxonomies)) {
           'hx-swap' => $htmxEnabled ? $htmxSwap : null,
           'hx-push-url' => $htmxEnabled ? 'true' : null
         ])) ?>>
-          <?= Str::template(t('collection.filters.all', 'All {label}'), ['label' => esc($taxonomy['label'], 'html')]) ?>
+          <?= isset($taxonomy['allLabel'])
+            ? esc($taxonomy['allLabel'], 'html')
+            : Str::template(t('collection.filters.all', 'All {label}'), ['label' => esc($taxonomy['label'], 'html')]) ?>
         </a>
 
         <!-- Individual filter options -->

@@ -6,6 +6,7 @@ namespace KirbyCollectionManager\Query;
 
 use Kirby\Cms\Collection;
 use Kirby\Cms\Pages;
+use KirbyCollectionManager\Url\UrlBuilder;
 
 /**
  * Collection Query Pipeline
@@ -201,7 +202,7 @@ final class CollectionQuery
     $this->totalCount = $this->collection->count();
 
     $limit = max(1, $limit);
-    $requested = (int) (get($param) ?? 1);
+    $requested = (int) (UrlBuilder::currentValue($param) ?? 1);
     $totalPages = (int) ceil($this->totalCount / $limit);
     $page = min(max(1, $requested), max(1, $totalPages));
 

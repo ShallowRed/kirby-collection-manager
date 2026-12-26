@@ -229,12 +229,26 @@
 /* Items */
 .collection-items {
   margin-bottom: var(--cm-spacing-xl);
+  scroll-margin-top: var(--cm-spacing-sm);
 }
 
 .collection-items__list {
   display: grid;
   gap: var(--cm-spacing-md);
   grid-template-columns: repeat(auto-fill, minmax(var(--cm-grid-min-width), 1fr));
+}
+
+/* Number of results */
+.collection-results {
+  margin: 0 0 var(--cm-spacing-md) 0;
+  color: var(--cm-color-secondary);
+  font-size: var(--cm-font-size-sm);
+}
+
+/* They take the focus from a script, and only to be announced */
+.collection-results:focus,
+.collection-empty__title:focus {
+  outline: none;
 }
 
 /* Empty state */
@@ -499,6 +513,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--cm-spacing-sm);
+  scroll-margin-top: var(--cm-spacing-sm);
 }
 
 .collection-sorting__label {
